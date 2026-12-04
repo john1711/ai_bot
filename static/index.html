@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ruth Agent</title>
+  <link rel="icon" type="image/png" sizes="180x180" href="kid.png" />
+  <link rel="icon" type="image/svg+xml" href="kid.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo"><img src="kid.svg" alt="Ruth" /></div>
+        <div>
+          <div class="brand-name" id="botName">Ruth</div>
+        </div>
+      </div>
+
+      <button class="new-chat" id="newChat">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        New chat
+      </button>
+
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" width="15" height="15"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="historySearch" type="search" placeholder="Search chats" autocomplete="off" />
+      </label>
+
+      <nav class="history" id="history" aria-label="Chat history"></nav>
+
+      <details class="tools-section">
+        <summary class="section-title">
+          <span>Tools <span class="count" id="toolCount"></span></span>
+          <svg class="chev" viewBox="0 0 24 24" width="13" height="13"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </summary>
+        <ul class="tool-list" id="toolList"></ul>
+      </details>
+
+      <div class="sidebar-footer">
+        <span class="model-badge" id="modelBadge">gpt-4o</span>
+        <button class="icon-btn" id="themeToggle" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" title="Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="topbar-title"><span class="status-dot"></span><span id="topTitle">Ruth</span></div>
+        <button class="auto-read hands-free" id="handsFree" type="button" aria-pressed="false" title="Hands-free: talk, pause, and Ruth answers out loud">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="13" width="4.5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="4.5" height="7" rx="2" fill="currentColor"/></svg>
+          <span>Hands-free</span>
+        </button>
+        <div class="voice-picker" id="voicePicker">
+          <button class="auto-read voice-btn" id="voiceBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Choose Ruth's voice">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span id="voiceName">Voice</span>
+            <svg class="caret" viewBox="0 0 24 24" width="12" height="12"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="voice-menu hidden" id="voiceMenu">
+            <div class="vm-head">Ruth's voice<small>Press ▶ to hear a sample. Your choice is saved in this browser.</small></div>
+            <div class="vm-list" id="voiceList" role="listbox" aria-label="Ruth's voice"></div>
+          </div>
+        </div>
+        <button class="auto-read" id="autoRead" type="button" aria-pressed="false" title="Read replies aloud automatically">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Auto-read</span>
+        </button>
+      </header>
+
+      <div class="banner hidden" id="keyBanner">
+        No OpenAI API key found. Add <code>OPENAI_API_KEY</code> to the <code>.env</code> file and restart the server.
+      </div>
+
+      <section class="chat" id="chat">
+        <div class="welcome" id="welcome">
+          <div class="welcome-logo"><img src="kid.svg" alt="Ruth" /></div>
+          <h1>How can I help today?</h1>
+          <p>I can search the web, read your documents, check the weather, do exact math and remember things for you. Drop in a photo, screenshot, PDF, Word, Excel or PowerPoint file to chat about it.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="What are the top AI news stories this week? Read a couple of sources and summarize.">
+              <span>📰</span>Summarize this week's AI news
+            </button>
+            <button class="suggestion" data-prompt="Compare the weather in Bengaluru, London and New York right now and tell me which is best for a walk.">
+              <span>🌤️</span>Compare weather in 3 cities
+            </button>
+            <button class="suggestion" data-prompt="If I invest 10,000 at 8% annual interest compounded monthly, how much will I have after 15 years? Show the formula.">
+              <span>🧮</span>Compound interest calculation
+            </button>
+            <button class="suggestion" data-prompt="Remember that I prefer short, bullet-point answers and I work with Python and React.">
+              <span>🧠</span>Remember my preferences
+            </button>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="composer">
+          <div class="attachments hidden" id="attachments"></div>
+          <div class="composer-row">
+            <button type="button" class="attach-btn" id="attachBtn" title="Attach images or documents">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <input type="file" id="fileInput" multiple hidden />
+            <textarea id="input" rows="1" placeholder="Message Ruth…  (Shift+Enter for a new line)" autocomplete="off"></textarea>
+            <div class="rec-bar" id="recBar" aria-live="polite">
+              <span class="rec-dot"></span>
+              <span class="rec-time" id="recTime">0:00</span>
+              <span class="rec-levels" id="recLevels"></span>
+              <span class="rec-label" id="recLabel">Listening… click ■ to finish, Esc to cancel</span>
+            </div>
+            <button type="button" class="mic-btn" id="micBtn" title="Voice input (Ctrl+Shift+Space)">
+              <svg class="i-mic" viewBox="0 0 24 24" width="20" height="20"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg class="i-stop" viewBox="0 0 24 24" width="14" height="14"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg>
+              <span class="spinner"></span>
+            </button>
+            <button type="submit" class="send-btn" id="sendBtn" title="Send">
+              <svg class="i-send" viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="i-stop" viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </form>
+        <div class="hint" id="hint">The agent can make mistakes. Verify important information.</div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="drop-overlay hidden" id="dropOverlay">
+    <div>Drop files to attach<small>Images, PDF, Word, Excel, PowerPoint, text, CSV, code</small></div>
+  </div>
+
+  <div class="lightbox hidden" id="lightbox" title="Click or press Esc to close">
+    <img alt="" />
+    <div class="lb-name"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
